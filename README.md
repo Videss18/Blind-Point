@@ -1,2 +1,2 @@
-# Grafi-y-BDA
-Repositorio para los proyectos de Grafi y BDA
+# Graficacion
+Repositorio para el proyecto de Grafi
