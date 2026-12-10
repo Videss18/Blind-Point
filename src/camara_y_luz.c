@@ -32,9 +32,9 @@ void configLuces(float villanoX, float villanoY, float villanoZ, float intensida
 
     //Luz ambiental para la escena general
     glEnable(GL_LIGHT0);
-    GLfloat luzAmbiente0[]  = {0.25f * intensidadExtra, 0.25f * intensidadExtra, 0.32f * intensidadExtra, 1.0f};
-    GLfloat luzDifusa0[]    = {0.75f * intensidadExtra, 0.75f * intensidadExtra, 0.82f * intensidadExtra, 1.0f};
-    GLfloat luzPosicion0[]  = {0.0f, 8.0f, 4.0f, 0.0f}; // w = 0.0 indica luz direccional
+    GLfloat luzAmbiente0[] = {0.28f * intensidadExtra, 0.28f * intensidadExtra, 0.28f * intensidadExtra, 1.0f};
+    GLfloat luzDifusa0[]   = {0.68f * intensidadExtra, 0.68f * intensidadExtra, 0.68f * intensidadExtra, 1.0f};
+    GLfloat luzPosicion0[] = {0.0f, 12.0f, 8.0f, 0.0f}; //w = 0.0 indica luz direccional
     glLightfv(GL_LIGHT0, GL_AMBIENT,  luzAmbiente0);
     glLightfv(GL_LIGHT0, GL_DIFFUSE,  luzDifusa0);
     glLightfv(GL_LIGHT0, GL_POSITION, luzPosicion0);
@@ -44,7 +44,7 @@ void configLuces(float villanoX, float villanoY, float villanoZ, float intensida
     GLfloat luzAmbiente1[]  = {0.12f * intensidadExtra, 0.02f * intensidadExtra, 0.02f * intensidadExtra, 1.0f};
     GLfloat luzDifusa1[]    = {1.00f * intensidadExtra, 0.25f * intensidadExtra, 0.25f * intensidadExtra, 1.0f};
     GLfloat luzEspecular1[] = {1.00f * intensidadExtra, 0.80f * intensidadExtra, 0.80f * intensidadExtra, 1.0f};
-    GLfloat luzPosicion1[]  = {villanoX, villanoY + 2.2f, villanoZ + 1.5f, 1.0f}; // w = 1.0 indica luz puntual
+    GLfloat luzPosicion1[]  = {villanoX, villanoY + 2.2f, villanoZ + 1.5f, 1.0f}; //w = 1.0 indica luz puntual
     glLightfv(GL_LIGHT1, GL_AMBIENT,  luzAmbiente1);
     glLightfv(GL_LIGHT1, GL_DIFFUSE,  luzDifusa1);
     glLightfv(GL_LIGHT1, GL_SPECULAR, luzEspecular1);

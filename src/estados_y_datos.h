@@ -57,7 +57,7 @@ typedef struct arisGrafo {
 typedef struct nodoGrafo {
     int id;
     float x, y, z;
-    aristaGrafo *vecinos;
+    arisGrafo *vecinos;
 } nodoGrafo;
 
 //Prototipos de funciones de pila y cola
@@ -79,5 +79,25 @@ void freeArbol(nodoArbol *raiz);
 void initGrafoSala(nodoGrafo nodos[], int totalNodos);
 void addAristaSala(nodoGrafo nodos[], int origen, int destino);
 void freeGrafoSala(nodoGrafo nodos[], int totalNodos);
+
+//Niveles de dificultad
+typedef enum {
+    DIF_FACIL = 0,
+    DIF_NORMAL,
+    DIF_DIFICIL
+} lvlDif;
+
+//Escenarios disponibles
+typedef enum {
+    ESC_SALA_PRINCIPAL = 0,
+    ESC_PASILLO_MUROS,
+    ESC_BOVEDA_DOBLE
+} tEscena;
+
+//Muro interior q limita espacio y vision
+typedef struct {
+    float cx, cy, cz;   //Centro del muro
+    float sx, sy, sz;   //Dimensiones
+} muroBloque;
 
 #endif

@@ -50,7 +50,7 @@ void dibujarEscenaObj(float limiteSala, objRobo *listaObj, float tiempoSeg) {
     }
 }
 
-void dibujarLadronArticulado(float x, float y, float z, float anguloCuerpo, float tiempoSeg, int enMovimiento) {
+void dibujarLadron(float x, float y, float z, float anguloCuerpo, float tiempoSeg, int enMovimiento) {
     float balanceo = enMovimiento ? sinf(tiempoSeg * 10.0f) * 28.0f : 0.0f;
     float pasoY    = enMovimiento ? fabsf(sinf(tiempoSeg * 10.0f)) * 0.06f : 0.0f;
 
