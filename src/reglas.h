@@ -4,7 +4,7 @@
 #include "estados_y_datos.h"
 
 typedef struct {
-    estVigia vigilancia;
+    estVig vigilancia;
     float tempFase;
     float durVerde;
     float durRoja;
@@ -20,4 +20,12 @@ void initReglas(ContextoReglas *reglas, int totalObjetos);
 //Avanza el temporizador del semaforo y actualiza angulo y nivel de alerta del villano
 void actSemaforoVigia(ContextoReglas *reglas, float dt);
 
+// Evalua limites de sala, deteccion en luz roja y recoleccion de objetos
+// Retorna: 0 = sigue jugando, 1 = victoria, -1 = detectado en luz roja (derrota)
+int evaluarFrameReglas(ContextoReglas *reglas,
+                       objRobo *listaObj,
+                       float limiteSala,
+                       float *x, float *z,
+                       float xAnt, float zAnt,
+                       int enMov);
 #endif
