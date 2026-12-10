@@ -134,3 +134,77 @@ void dibujarSubCine(const EstCine *cine, int ancho, int alto) {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 }
+
+void dibujarMenuPrincipal(int ancho, int alto) {
+    setOrtog2D(ancho, alto);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+
+    glColor3f(0.06f, 0.05f, 0.11f);
+    glBegin(GL_QUADS);
+        glVertex2f(0.0f, 0.0f);
+        glVertex2f((float)ancho, 0.0f);
+        glVertex2f((float)ancho, (float)alto);
+        glVertex2f(0.0f, (float)alto);
+    glEnd();
+
+    glColor3f(0.88f, 0.22f, 0.35f);
+    dibujarTexto2D(ancho * 0.5f - 130.0f, alto * 0.65f, "BLIND-POINT", GLUT_BITMAP_HELVETICA_18);
+
+    glColor3f(0.92f, 0.92f, 0.96f);
+    dibujarTexto2D(ancho * 0.5f - 165.0f, alto * 0.52f, "ENTER o ESPACIO: Ver cinematica e iniciar", GLUT_BITMAP_9_BY_15);
+    dibujarTexto2D(ancho * 0.5f - 165.0f, alto * 0.47f, "J: Ir directo a jugar (saltar cinematica)", GLUT_BITMAP_9_BY_15);
+    dibujarTexto2D(ancho * 0.5f - 165.0f, alto * 0.42f, "Flechas: Mover ladron  |  WASD/QE: Camara", GLUT_BITMAP_9_BY_15);
+    dibujarTexto2D(ancho * 0.5f - 165.0f, alto * 0.37f, "P: Pausa  |  R: Reiniciar  |  ESC: Salir", GLUT_BITMAP_9_BY_15);
+
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+}
+
+void dibujarInterfazJuego(estGame estado,
+                          estVig vigilancia,
+                          int objRobados,
+                          int totalObj,
+                          const nodoCola *colaFrente,
+                          int ancho,
+                          int alto) {
+    setOrtog2D(ancho, alto);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+
+    if (vigilancia == LUZ_VERDE) {
+        glColor3f(0.20f, 0.92f, 0.38f);
+        dibujarTexto2D(24.0f, alto - 32.0f, "SEMAFORO: LUZ VERDE (Avanza y roba)", GLUT_BITMAP_HELVETICA_18);
+    } else {
+        glColor3f(0.98f, 0.24f, 0.24f);
+        dibujarTexto2D(24.0f, alto - 32.0f, "SEMAFORO: LUZ ROJA (NO TE MUEVAS!)", GLUT_BITMAP_HELVETICA_18);
+    }
+
+    char lineaEst[160];
+    snprintf(lineaEst, sizeof(lineaEst),
+             "Botin: %d / %d   |   Flechas: Mover   |   WASD/QE: Camara   |   P: Pausa   |   R: Reiniciar",
+             objRobados, totalObj);
+    glColor3f(0.92f, 0.92f, 0.96f);
+    dibujarTexto2D(24.0f, alto - 58.0f, lineaEst, GLUT_BITMAP_9_BY_15);
+
+    if (colaFrente != NULL) {
+        char lineaEvento[240];
+        snprintf(lineaEvento, sizeof(lineaEvento), "Evento: %s", colaFrente->texto);
+        glColor3f(0.76f, 0.72f, 0.96f);
+        dibujarTexto2D(24.0f, 26.0f, lineaEvento, GLUT_BITMAP_9_BY_15);
+    }
+
+    if (estado == EST_PAUSA) {
+        glColor3f(1.0f, 0.85f, 0.22f);
+        dibujarTexto2D(ancho * 0.5f - 110.0f, alto * 0.5f, "PAUSA - Presiona P para continuar", GLUT_BITMAP_HELVETICA_18);
+    } else if (estado == EST_VIC) {
+        glColor3f(0.25f, 0.96f, 0.48f);
+        dibujarTexto2D(ancho * 0.5f - 165.0f, alto * 0.5f, "VICTORIA! Robaste todo sin ser detectado (R para repetir)", GLUT_BITMAP_HELVETICA_18);
+    } else if (estado == EST_DERR) {
+        glColor3f(1.0f, 0.24f, 0.24f);
+        dibujarTexto2D(ancho * 0.5f - 170.0f, alto * 0.5f, "DERROTA! Te detectaron en LUZ ROJA (R para repetir)", GLUT_BITMAP_HELVETICA_18);
+    }
+
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+}

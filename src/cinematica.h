@@ -31,4 +31,16 @@ int actCine(EstCine *cine, float dt, float limiteSala);
 //Dibuja los subtitulos y controles de la cinematica sobre la vista 2D
 void dibujarSubCine(const EstCine *cine, int ancho, int alto);
 
+// Dibuja el menu principal antes de iniciar la cinematica o partida
+void dibujarMenuPrincipal(int ancho, int alto);
+
+// Dibuja el HUD superior y el mensaje central segun el estado actual
+void dibujarInterfazJuego(estGame estado,
+                          estVig vigilancia,
+                          int objRobados,
+                          int totalObj,
+                          const nodoCola *colaFrente,
+                          int ancho,
+                          int alto);
+
 #endif
