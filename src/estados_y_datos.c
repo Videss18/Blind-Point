@@ -47,3 +47,87 @@ void cleanCola(nodoCola **frente, nodoCola **fondo) {
     }
     if (fondo) *fondo = NULL;
 }
+
+void addObjRobo(objRobo **lista, int id, float x, float y, float z, float radio) {
+    objRobo *obj = (objRobo *)malloc(sizeof(objRobo));
+    if (!obj) return;
+    obj->id = id;
+    obj->x = x;
+    obj->y = y;
+    obj->z = z;
+    obj->radio = radio;
+    obj->robado = false;
+    obj->sig = *lista;
+    *lista = obj;
+}
+
+void freeObj(objRobo **lista) {
+    while (lista && *lista) {
+        objRobo *temp = *lista;
+        *lista = (*lista)->sig;
+        free(temp);
+    }
+}
+
+nodoArbol* crearNodoArbol(const char *nombre, float x, float y, float z) {
+    nodoArbol *nodo = (nodoArbol *)malloc(sizeof(nodoArbol));
+    if (!nodo) return NULL;
+    snprintf(nodo->nombre, sizeof(nodo->nombre), "%s", nombre);
+    nodo->x = x;
+    nodo->y = y;
+    nodo->z = z;
+    nodo->primHijo = NULL;
+    nodo->sigBro = NULL;
+    return nodo;
+}
+
+void addHijoArbol(nodoArbol *padre, nodoArbol *hijo) {
+    if (!padre || !hijo) return;
+    if (!padre->primHijo) {
+        padre->primHijo = hijo;
+    } else {
+        nodoArbol *actual = padre->primHijo;
+        while (actual->sigBro) {
+            actual = actual->sigBro;
+        }
+        actual->sigBro = hijo;
+    }
+}
+
+void freeArbol(nodoArbol *raiz) {
+    if (!raiz) return;
+    freeArbol(raiz->primHijo);
+    freeArbol(raiz->sigBro);
+    free(raiz);
+}
+
+void initGrafoSala(nodoGrafo nodos[], int totalNodos) {
+    for (int i = 0; i < totalNodos; i++) {
+        nodos[i].id = i;
+        nodos[i].x = 0.0f;
+        nodos[i].y = 0.0f;
+        nodos[i].z = 0.0f;
+        nodos[i].vecinos = NULL;
+    }
+}
+
+void addAristaSala(nodoGrafo nodos[], int origen, int destino) {
+    arisGrafo *nueva = (arisGrafo *)malloc(sizeof(arisGrafo));
+    if (!nueva) return;
+    nueva->destino = destino;
+    nueva->sig = nodos[origen].vecinos;
+    nodos[origen].vecinos = nueva;
+}
+
+void freeGrafoSala(nodoGrafo nodos[], int totalNodos) {
+    for (int i = 0; i < totalNodos; i++) {
+        arisGrafo *actual = nodos[i].vecinos;
+        while (actual) {
+            arisGrafo *temp = actual;
+            actual = actual->sig;
+            free(temp);
+        }
+        nodos[i].vecinos = NULL;
+    }
+}
+
