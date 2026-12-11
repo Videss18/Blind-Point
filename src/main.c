@@ -20,6 +20,9 @@
 
 static estGame estActual = EST_MENU;
 static nodoPila *pilaEstados = NULL;
+static nodoArbol *arbolTactica = NULL;
+static nodoGrafo grafoSala[4];
+static int grafoListo = 0;
 static nodoCola *colaEventosFrente = NULL;
 static nodoCola *colaEventosFondo = NULL;
 static objRobo *listaObj = NULL;
@@ -75,6 +78,26 @@ static void cargarLingotesReglas(void) {
     initReglas(&reglas, difSelec, escSelec, total, LIMITE_SALA);
 }
 
+static void initEstructurasEscena(void) {
+    if (arbolTactica) {
+        freeArbol(arbolTactica);
+        arbolTactica = NULL;
+    }
+    arbolTactica = crearNodoArbol("Decision en LUZ ROJA", 0.0f, 1.0f, 0.0f);
+    addHijoArbol(arbolTactica, crearNodoArbol("Cubrirse tras muro", 0.0f, 0.85f, 0.4f));
+    addHijoArbol(arbolTactica, crearNodoArbol("Quedarse inmovil", 0.0f, 0.1f, 2.8f));
+
+    if (grafoListo) {
+        freeGrafoSala(grafoSala, 4);
+    }
+    initGrafoSala(grafoSala, 4); // 0: Puerta, 1: Cobertura/Muro, 2: Lingotes, 3: Vigia
+    addAristaSala(grafoSala, 0, 1);
+    addAristaSala(grafoSala, 1, 2);
+    addAristaSala(grafoSala, 2, 3);
+    addAristaSala(grafoSala, 2, 0);
+    grafoListo = 1;
+}
+
 static void prepPartida(void) {
     ladronX = 0.0f;
     ladronY = 0.1f;
@@ -84,6 +107,7 @@ static void prepPartida(void) {
     ticksSinMover = 0;
     mostrarCreditosMenu = 0;
 
+    initEstructurasEscena();
     cargarLingotesReglas();
     cleanCola(&colaEventosFrente, &colaEventosFondo);
     insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ VERDE: avanza y toma los 3 lingotes de oro.");
@@ -362,6 +386,14 @@ void teclado(unsigned char key, int x, int y) {
             iniciarJuegoDirecto();
             break;
         case 27:
+            if (arbolTactica) {
+                freeArbol(arbolTactica);
+                arbolTactica = NULL;
+            }
+            if (grafoListo) {
+                freeGrafoSala(grafoSala, 4);
+                grafoListo = 0;
+            }
             freeObj(&listaObj);
             cleanPila(&pilaEstados);
             cleanCola(&colaEventosFrente, &colaEventosFondo);
