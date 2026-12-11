@@ -20,6 +20,7 @@ typedef struct {
     float miraZ;
     char sub[220];
     int soloAnime; // 1 = ver animacion y volver al menu; 0 = pasar a jugar al terminar
+    int pausada;   // 1 = cinematica pausada con P
     int end;
 } EstCine;
 
@@ -42,6 +43,7 @@ void dibujarInterfazJuego(estGame estado,
                           tEscena esc,
                           int objRobados,
                           int totalObj,
+                          float vidaSigilo,
                           const nodoCola *colaFrente,
                           int ancho,
                           int alto);

@@ -194,6 +194,7 @@ void display(void) {
                              escSelec,
                              reglas.objRobados,
                              reglas.totalObj,
+                             (estActual == EST_DERR) ? 0.0f : (reglas.vigilancia == LUZ_ROJA ? 45.0f : 100.0f),
                              colaEventosFrente,
                              ANCHO_VENTANA,
                              ALTO_VENTANA);
@@ -319,7 +320,11 @@ void teclado(unsigned char key, int x, int y) {
     }
 
     if (estActual == EST_CINE) {
-        if (key == 13 || key == ' ') {
+        if (key == 'p' || key == 'P') {
+            cinematica.pausada = !cinematica.pausada;
+        } else if (key == 'r' || key == 'R') {
+            iniciarCine(&cinematica, LIMITE_SALA, cinematica.soloAnime);
+        } else if (key == 13 || key == ' ') {
             estActual = cinematica.soloAnime ? EST_MENU : EST_JUG;
         } else if (key == 27) {
             estActual = EST_MENU;

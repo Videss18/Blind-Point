@@ -43,8 +43,9 @@ static void dibujarBorde2D(float x1, float y1, float x2, float y2) {
 void iniciarCine(EstCine *cine, float limiteSala, int soloAnime) {
     if (!cine) return;
     cine->tmActual = 0.0f;
-    cine->durTotal = 18.0f;
+    cine->durTotal = 95.0f; //1 minuto 35 segundos
     cine->soloAnime = soloAnime ? 1 : 0;
+    cine->pausada = 0;
 
     cine->ladronX = 0.0f;
     cine->ladronZ = limiteSala + 1.1f;
@@ -69,91 +70,100 @@ void iniciarCine(EstCine *cine, float limiteSala, int soloAnime) {
 int actCine(EstCine *cine, float dt, float limiteSala) {
     if (!cine || cine->end) return 1;
     if (dt < 0.0f) dt = 0.0f;
-
+    if (cine->pausada) return 0;
     cine->tmActual += dt;
     float t = cine->tmActual;
     float vx = 0.0f;
     float vz = -limiteSala + 0.8f;
 
-    // Fase 1 (0.0s - 3.8s): Entra por la puerta y avanza hacia la zona de lingotes
-    if (t < 3.8f) {
-        float p = t / 3.8f;
-        cine->ladronX = interpolar(0.0f, -1.3f, p);
-        cine->ladronZ = interpolar(limiteSala + 1.1f, 1.3f, p);
+    //Escena 1 (0 - 16s): Infiltracion en Hell's Kitchen
+    if (t < 16.0f) {
+        float p = t / 16.0f;
+        cine->ladronX = interpolar(0.0f, -1.6f, p);
+        cine->ladronZ = interpolar(limiteSala + 1.1f, 2.1f, p);
         cine->ladronAng = 180.0f;
         cine->ladronMovi = 1;
-
-        cine->villanoAng = interpolar(180.0f, 130.0f, p);
-        cine->blendRostro = interpolar(0.15f, 0.45f, p);
-
-        cine->camX = interpolar(3.2f, 2.0f, p);
-        cine->camY = interpolar(3.6f, 2.8f, p);
-        cine->camZ = interpolar(limiteSala + 3.4f, 5.6f, p);
-        cine->miraX = -0.5f;
-        cine->miraY = 1.0f;
-        cine->miraZ = 0.0f;
-
+        cine->villanoAng = interpolar(0.0f, 45.0f, p);
+        cine->blendRostro = interpolar(0.0f, 0.25f, p);
+        cine->camX = interpolar(3.6f, 2.2f, p);
+        cine->camY = interpolar(3.8f, 2.6f, p);
+        cine->camZ = interpolar(limiteSala + 3.5f, 6.2f, p);
+        cine->miraX = -0.4f; cine->miraY = 1.0f; cine->miraZ = 0.5f;
         snprintf(cine->sub, sizeof(cine->sub),
-                 "El ladron entra a la sala; los muros ofrecen cobertura.");
+                 "[1/6] Ladron: 'La boveda parece vacia... solo debo tomar los lingotes y salir.'");
     }
-    // Fase 2 (3.8s - 7.4s): Intenta acercarse a un lingote mientras Daredevil gira
-    else if (t < 7.4f) {
-        float p = (t - 3.8f) / 3.6f;
-        cine->ladronX = interpolar(-1.3f, -1.8f, p);
-        cine->ladronZ = interpolar(1.3f, 0.7f, p);
-        cine->ladronAng = interpolar(180.0f, 145.0f, p);
-        cine->ladronMovi = (p < 0.65f) ? 1 : 0;
-
+    //Escena 2 (16 - 32s): Primer eco en la sala
+    else if (t < 32.0f) {
+        float p = (t - 16.0f) / 16.0f;
+        cine->ladronX = interpolar(-1.6f, -1.2f, p);
+        cine->ladronZ = interpolar(2.1f, 1.1f, p);
+        cine->ladronAng = 165.0f;
+        cine->ladronMovi = (p < 0.7f) ? 1 : 0;
+        cine->villanoAng = interpolar(45.0f, 135.0f, p);
+        cine->blendRostro = interpolar(0.25f, 0.55f, p);
+        cine->camX = interpolar(2.2f, -1.8f, p);
+        cine->camY = interpolar(2.6f, 2.2f, p);
+        cine->camZ = interpolar(6.2f, 4.0f, p);
+        cine->miraX = 0.0f; cine->miraY = 1.4f; cine->miraZ = -1.5f;
+        snprintf(cine->sub, sizeof(cine->sub),
+                 "[2/6] Daredevil: 'Escucho pasos contenidos... alguien entro sin permiso.'");
+    }
+    //Escena 3 (32 - 50s): Primer plano al rostro y giro de rastreo
+    else if (t < 50.0f) {
+        float p = (t - 32.0f) / 18.0f;
+        cine->ladronMovi = 0;
         float angSeguir = angPunto(vx, vz, cine->ladronX, cine->ladronZ);
-        cine->villanoAng = interpolar(130.0f, angSeguir, p);
-        cine->blendRostro = interpolar(0.45f, 0.85f, p);
-
-        cine->camX = interpolar(2.0f, -0.6f, p);
-        cine->camY = interpolar(2.8f, 2.3f, p);
-        cine->camZ = interpolar(5.6f, 3.2f, p);
-        cine->miraX = -0.4f;
-        cine->miraY = 1.4f;
-        cine->miraZ = -1.2f;
-
+        cine->villanoAng = interpolar(135.0f, angSeguir, p);
+        cine->blendRostro = interpolar(0.55f, 0.90f, p);
+        cine->camX = interpolar(-1.8f, 0.5f, p);
+        cine->camY = interpolar(2.2f, 1.95f, p);
+        cine->camZ = interpolar(4.0f, 1.5f, p);
+        cine->miraX = 0.0f; cine->miraY = 1.75f; cine->miraZ = vz;
         snprintf(cine->sub, sizeof(cine->sub),
-                 "Daredevil percibe el movimiento y orienta su cabeza.");
+                 "[3/6] Daredevil: 'No veo con los ojos, pero tu pulso delata cada movimiento.'");
     }
-    // Fase 3 (7.4s - 10.8s): Seguimiento mas cerrado del rostro y tension maxima
-    else if (t < 10.8f) {
-        float p = (t - 7.4f) / 3.4f;
-        cine->ladronMovi = 0; // Se queda inmovil para no ser detectado
+    //Escena 4 (50 - 68s): Cobertura tras los muros
+    else if (t < 68.0f) {
+        float p = (t - 50.0f) / 18.0f;
+        cine->ladronX = interpolar(-1.2f, 0.2f, p);
+        cine->ladronZ = interpolar(1.1f, 0.9f, p);
+        cine->ladronAng = 90.0f;
+        cine->ladronMovi = 1;
+        cine->villanoAng = interpolar(cine->villanoAng, 20.0f, p);
+        cine->blendRostro = interpolar(0.90f, 0.35f, p);
+        cine->camX = interpolar(0.5f, 2.8f, p);
+        cine->camY = interpolar(1.95f, 3.4f, p);
+        cine->camZ = interpolar(1.5f, 4.8f, p);
+        cine->miraX = 0.0f; cine->miraY = 0.9f; cine->miraZ = 0.2f;
+        snprintf(cine->sub, sizeof(cine->sub),
+                 "[4/6] Ladron: 'Cuando mire al frente debo congelarme o cubrirme tras un muro.'");
+    }
+    //Escena 5 (68 - 84s): Alerta roja maxima
+    else if (t < 84.0f) {
+        float p = (t - 68.0f) / 16.0f;
+        cine->ladronMovi = 0;
         float angSeguir = angPunto(vx, vz, cine->ladronX, cine->ladronZ);
-        cine->villanoAng = angSeguir + sinf(t * 5.0f) * 6.0f;
-        cine->blendRostro = interpolar(0.85f, 1.0f, p);
-
-        cine->camX = interpolar(-0.6f, 0.4f, p);
-        cine->camY = interpolar(2.3f, 2.0f, p);
-        cine->camZ = interpolar(3.2f, 1.6f, p);
-        cine->miraX = 0.0f;
-        cine->miraY = 1.65f;
-        cine->miraZ = vz;
-
+        cine->villanoAng = angSeguir + sinf(t * 4.0f) * 8.0f;
+        cine->blendRostro = interpolar(0.35f, 1.0f, p);
+        cine->camX = interpolar(2.8f, -1.2f, p);
+        cine->camY = interpolar(3.4f, 4.5f, p);
+        cine->camZ = interpolar(4.8f, 6.8f, p);
+        cine->miraX = 0.0f; cine->miraY = 1.0f; cine->miraZ = -0.5f;
         snprintf(cine->sub, sizeof(cine->sub),
-                 "Inmovil! Daredevil sigue la direccion del sonido.");
+                 "[5/6] Daredevil: 'En cuanto te muevas bajo mi guardia, sera tu fin.'");
     }
-    // Fase 4 (10.8s - 14.0s): Transicion a vista tactica de la sala
+    //Escena 6 (84 - 95s): Transicion a vista tactica superior
     else if (t < cine->durTotal) {
-        float p = (t - 10.8f) / (cine->durTotal - 10.8f);
+        float p = (t - 84.0f) / (cine->durTotal - 84.0f);
         cine->ladronMovi = 0;
         cine->villanoAng = interpolar(cine->villanoAng, 0.0f, p);
         cine->blendRostro = interpolar(1.0f, 0.1f, p);
-
-        cine->camX = interpolar(0.4f, 0.0f, p);
-        cine->camY = interpolar(2.0f, 6.5f, p);
-        cine->camZ = interpolar(1.6f, 9.5f, p);
-        cine->miraX = 0.0f;
-        cine->miraY = 0.5f;
-        cine->miraZ = 0.0f;
-
+        cine->camX = interpolar(-1.2f, 0.0f, p);
+        cine->camY = interpolar(4.5f, 11.5f, p);
+        cine->camZ = interpolar(6.8f, 10.5f, p);
+        cine->miraX = 0.0f; cine->miraY = 0.0f; cine->miraZ = 0.0f;
         snprintf(cine->sub, sizeof(cine->sub),
-                 cine->soloAnime
-                     ? "Fin de la animacion. Regresando o presiona ESPACIO."
-                     : "Toma el control, roba todos los lingotes y no te muevas en rojo.");
+                 "[6/6] Mision: Toma los 3 lingotes y regresa a la puerta de entrada.");
     }
     else {
         cine->end = 1;
@@ -200,9 +210,9 @@ void dibujarSubCine(const EstCine *cine, int ancho, int alto) {
 
     glColor3f(0.75f, 0.78f, 0.88f);
     dibujarTexto2D(46.0f, 32.0f,
-                   cine->soloAnime
-                       ? "ESPACIO / ENTER / ESC: Volver al menu principal"
-                       : "ESPACIO / ENTER: Saltar cinematica e iniciar partida",
+                   cine->pausada
+                       ? "[PAUSA] P: Reanudar | R: Reiniciar animacion | ESPACIO: Saltar | ESC: Menu"
+                       : "P: Pausar | R: Reiniciar animacion | ESPACIO: Saltar | ESC: Menu",
                    GLUT_BITMAP_9_BY_15);
 
     glEnable(GL_DEPTH_TEST);
@@ -364,6 +374,7 @@ void dibujarInterfazJuego(estGame estado,
                           tEscena esc,
                           int objRobados,
                           int totalObj,
+                            float vidaSigilo,
                           const nodoCola *colaFrente,
                           int ancho,
                           int alto) {
@@ -395,6 +406,17 @@ void dibujarInterfazJuego(estGame estado,
              objRobados, totalObj, txtDif, txtEsc);
     glColor3f(0.90f, 0.92f, 0.98f);
     dibujarTexto2D(28.0f, h - 62.0f, lineaEstado, GLUT_BITMAP_9_BY_15);
+
+    // Barra de sigilo / integridad del ladron (arriba a la derecha)
+    float pct = vidaSigilo / 100.0f;
+    if (pct < 0.0f) pct = 0.0f;
+    if (pct > 1.0f) pct = 1.0f;
+    glColor3f(0.18f, 0.16f, 0.26f);
+    dibujarRect2D(w - 240.0f, h - 42.0f, w - 30.0f, h - 22.0f);
+    glColor3f(pct > 0.35f ? 0.25f : 0.95f, pct > 0.35f ? 0.88f : 0.25f, 0.35f);
+    dibujarRect2D(w - 240.0f, h - 42.0f, w - 240.0f + 210.0f * pct, h - 22.0f);
+    glColor3f(0.95f, 0.95f, 0.98f);
+    dibujarTexto2D(w - 235.0f, h - 37.0f, "SIGILO / VIDA", GLUT_BITMAP_8_BY_13);
 
     // Barra inferior de evento reciente
     glColor3f(0.06f, 0.05f, 0.11f);
