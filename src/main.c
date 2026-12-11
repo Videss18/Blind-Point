@@ -1,6 +1,7 @@
 #include <GL/freeglut.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include <math.h>
 #include "estados_y_datos.h"
 #include "camara_y_luz.h"
 #include "rostro_diablo.h"
@@ -11,24 +12,39 @@
 #define ANCHO_VENTANA 1024
 #define ALTO_VENTANA  768
 #define LIMITE_SALA   4.5f
+#define MAX_MUROS     6
+
+#ifndef M_PI
+#define M_PI 3.1416
+#endif
 
 static estGame estActual = EST_MENU;
 static nodoPila *pilaEstados = NULL;
 static nodoCola *colaEventosFrente = NULL;
 static nodoCola *colaEventosFondo = NULL;
 static objRobo *listaObj = NULL;
-static ContextoReglas reglas;
+static ContxtReglas reglas;
 static EstCine cinematica;
+
+static lvlDif difSelec = DIF_NORMAL;
+static tEscena escSelec= ESC_SALA_PRINCIPAL;
+static int mostrarCreditosMenu = 0;
+static int camaraRostro = 0; // 0 = camara libre/tactica, 1 = camara enfocada en el rostro de Daredevil
 
 static float tmSeg = 0.0f;
 
-// Camara 3D en partida
+//Camara 3D en partida
 static float camX = 0.0f;
 static float camY = 6.5f;
 static float camZ = 9.5f;
 static float miraX = 0.0f;
 static float miraY = 0.5f;
 static float miraZ = 0.0f;
+
+//Posicion del rostro de Daredevil en la sala
+static float villanoX = 0.0f;
+static float villanoY = 1.85f;
+static float villanoZ = -3.7f;
 
 // Ladron
 static float ladronX = 0.0f;
@@ -38,36 +54,76 @@ static float ladronAng = 180.0f;
 static int ladronMovi = 0;
 static int ticksSinMover = 0;
 
-static void cargarObjetosIniciales(void) {
+static void cargarLingotesReglas(void) {
     freeObj(&listaObj);
-    addObjRobo(&listaObj, 1, -2.2f, 0.45f,  1.2f, 0.65f);
-    addObjRobo(&listaObj, 2,  2.2f, 0.45f,  0.4f, 0.65f);
-    addObjRobo(&listaObj, 3,  0.0f, 0.45f, -1.6f, 0.65f);
-    initReglas(&reglas, 3);
+    int total = 3;
+
+    if (escSelec == ESC_PASILLO_MUROS) {
+        addObjRobo(&listaObj, 1, -2.5f, 0.22f,  1.6f, 0.45f);
+        addObjRobo(&listaObj, 2,  2.4f, 0.22f,  0.3f, 0.45f);
+        addObjRobo(&listaObj, 3,  1.8f, 0.22f, -1.7f, 0.45f);
+    } else if (escSelec == ESC_BOVEDA_DOBLE) {
+        addObjRobo(&listaObj, 1, -2.4f, 0.22f,  1.4f, 0.45f);
+        addObjRobo(&listaObj, 2,  2.4f, 0.22f,  1.4f, 0.45f);
+        addObjRobo(&listaObj, 3,  0.0f, 0.22f, -2.1f, 0.45f);
+    } else {
+        addObjRobo(&listaObj, 1, -2.2f, 0.22f,  1.2f, 0.45f);
+        addObjRobo(&listaObj, 2,  2.2f, 0.22f,  0.4f, 0.45f);
+        addObjRobo(&listaObj, 3,  0.0f, 0.22f, -1.6f, 0.45f);
+    }
+
+    initReglas(&reglas, difSelec, escSelec, total);
 }
 
-static void prepararPartida(void) {
+static void prepPartida(void) {
     ladronX = 0.0f;
     ladronY = 0.1f;
     ladronZ = 2.8f;
     ladronAng = 180.0f;
     ladronMovi = 0;
     ticksSinMover = 0;
-    cargarObjetosIniciales();
+    mostrarCreditosMenu = 0;
+
+    cargarLingotesReglas();
     cleanCola(&colaEventosFrente, &colaEventosFondo);
-    insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ VERDE: avanza y roba los 3 objetos.");
+    insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ VERDE: avanza y toma los 3 lingotes de oro.");
 }
 
-static void iniciarFlujoCinematica(void) {
-    prepararPartida();
-    iniciarCine(&cinematica, LIMITE_SALA);
+static void iniciarFlujoCinematica(int soloAnim) {
+    prepPartida();
+    iniciarCine(&cinematica, LIMITE_SALA, soloAnim);
     pushEstado(&pilaEstados, estActual);
     estActual = EST_CINE;
 }
 
-static void iniciarFlujoJuegoDirecto(void) {
-    prepararPartida();
+static void iniciarJuegoDirecto(void) {
+    prepPartida();
     estActual = EST_JUG;
+}
+
+static void calcCamaraPartida(float *outCamX, float *outCamY, float *outCamZ,
+                                   float *outMiraX, float *outMiraY, float *outMiraZ) {
+    if (!camaraRostro) {
+        *outCamX = camX;
+        *outCamY = camY;
+        *outCamZ = camZ;
+        *outMiraX = miraX;
+        *outMiraY = miraY;
+        *outMiraZ = miraZ;
+        return;
+    }
+
+    // Camara de seguimiento orientada hacia el rostro de Daredevil mientras gira
+    float rad = reglas.angVillano * ((float)M_PI / 180.0f);
+    float dirX = sinf(rad);
+    float dirZ = -cosf(rad);
+
+    *outCamX = villanoX + dirX * 2.4f + (camX * 0.25f);
+    *outCamY = villanoY + 0.55f + ((camY - 6.5f) * 0.2f);
+    *outCamZ = villanoZ + dirZ * 2.4f + ((camZ - 9.5f) * 0.25f);
+    *outMiraX = villanoX + dirX * 1.2f;
+    *outMiraY = villanoY;
+    *outMiraZ = villanoZ + dirZ * 1.2f;
 }
 
 void reshape(int w, int h) {
@@ -80,7 +136,11 @@ void display(void) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     if (estActual == EST_MENU) {
-        dibujarMenuPrincipal(ANCHO_VENTANA, ALTO_VENTANA);
+        dibujarMenuPrincipal(difSelec,
+                             escSelec,
+                             mostrarCreditosMenu,
+                             ANCHO_VENTANA,
+                             ALTO_VENTANA);
         glutSwapBuffers();
         return;
     }
@@ -92,33 +152,36 @@ void display(void) {
         gluLookAt(cinematica.camX, cinematica.camY, cinematica.camZ,
                   cinematica.miraX, cinematica.miraY, cinematica.miraZ,
                   0.0, 1.0, 0.0);
-        configLuces(0.0f, 1.8f, -3.4f, 1.1f);
+        configLuces(0.0f, 2.2f, -3.5f, 1.0f);
 
-        dibujarEscenaObj(LIMITE_SALA, listaObj, tmSeg);
+        dibujarEscenaObj(LIMITE_SALA, escSelec, listaObj, tmSeg);
 
         glPushMatrix();
-        glTranslatef(0.0f, 1.85f, -3.4f);
+        glTranslatef(villanoX, villanoY, villanoZ);
         glRotatef(cinematica.villanoAng, 0.0f, 1.0f, 0.0f);
-        glScalef(1.1f, 1.1f, 1.1f);
+        glScalef(1.05f, 1.05f, 1.05f);
         dibujarRostroDiablo(cinematica.blendRostro, 0);
         glPopMatrix();
 
         dibujarLadron(cinematica.ladronX, ladronY, cinematica.ladronZ,
-                               cinematica.ladronAng, tmSeg, cinematica.ladronMovi);
+                     cinematica.ladronAng, tmSeg, cinematica.ladronMovi);
 
         dibujarSubCine(&cinematica, ANCHO_VENTANA, ALTO_VENTANA);
     } else {
-        gluLookAt(camX, camY, camZ,
-                  miraX, miraY, miraZ,
-                  0.0, 1.0, 0.0);
-        configLuces(0.0f, 1.6f, -3.5f, 1.0f);
+        float cX, cY, cZ, mX, mY, mZ;
+        calcCamaraPartida(&cX, &cY, &cZ, &mX, &mY, &mZ);
 
-        dibujarEscenaObj(LIMITE_SALA, listaObj, tmSeg);
+        gluLookAt(cX, cY, cZ,
+                  mX, mY, mZ,
+                  0.0, 1.0, 0.0);
+        configLuces(0.0f, 2.0f, -3.5f, 0.92f);
+
+        dibujarEscenaObj(LIMITE_SALA, escSelec, listaObj, tmSeg);
 
         glPushMatrix();
-        glTranslatef(0.0f, 1.85f, -3.4f);
+        glTranslatef(villanoX, villanoY, villanoZ);
         glRotatef(reglas.angVillano, 0.0f, 1.0f, 0.0f);
-        glScalef(1.1f, 1.1f, 1.1f);
+        glScalef(1.05f, 1.05f, 1.05f);
         dibujarRostroDiablo(reglas.blendAlerta, 0);
         glPopMatrix();
 
@@ -126,6 +189,8 @@ void display(void) {
 
         dibujarInterfazJuego(estActual,
                              reglas.vigilancia,
+                             difSelec,
+                             escSelec,
                              reglas.objRobados,
                              reglas.totalObj,
                              colaEventosFrente,
@@ -143,7 +208,11 @@ void timer(int valor) {
 
     if (estActual == EST_CINE) {
         if (actCine(&cinematica, dt, LIMITE_SALA)) {
-            estActual = EST_JUG;
+            if (cinematica.soloAnime) {
+                estActual = EST_MENU;
+            } else {
+                estActual = EST_JUG;
+            }
         }
     } else if (estActual == EST_JUG) {
         float xPrev = ladronX;
@@ -151,17 +220,22 @@ void timer(int valor) {
         estVig luzPrevia = reglas.vigilancia;
         int robadosPrevios = reglas.objRobados;
 
-        actSemaforoVigia(&reglas, dt);
+        actSemaforoVigia(&reglas, dt, ladronX, ladronZ, villanoX, villanoZ);
         if (reglas.vigilancia != luzPrevia) {
             if (reglas.vigilancia == LUZ_ROJA) {
-                insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ ROJA: Daredevil vigila, congelate!");
+                insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ ROJA: Daredevil vigila, cubrete o quedate quieto!");
             } else {
-                insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ VERDE: puedes moverte y robar.");
+                insertEvento(&colaEventosFrente, &colaEventosFondo, "LUZ VERDE: avanza y toma los lingotes.");
             }
         }
 
+        muroBloque muros[MAX_MUROS];
+        int numMuros = murosEscenario(escSelec, LIMITE_SALA, muros, MAX_MUROS);
+
         int resultado = evaluarFrameReglas(&reglas,
                                            listaObj,
+                                           muros,
+                                           numMuros,
                                            LIMITE_SALA,
                                            &ladronX, &ladronZ,
                                            xPrev, zPrev,
@@ -169,16 +243,16 @@ void timer(int valor) {
 
         if (reglas.objRobados > robadosPrevios) {
             char msg[120];
-            snprintf(msg, sizeof(msg), "Objeto robado (%d/%d).", reglas.objRobados, reglas.totalObj);
+            snprintf(msg, sizeof(msg), "Lingote robado (%d/%d).", reglas.objRobados, reglas.totalObj);
             insertEvento(&colaEventosFrente, &colaEventosFondo, msg);
         }
 
         if (resultado == -1) {
-            insertEvento(&colaEventosFrente, &colaEventosFondo, "Te detectaron moviendote en LUZ ROJA.");
+            insertEvento(&colaEventosFrente, &colaEventosFondo, "Te detectaron moviendote sin cobertura en LUZ ROJA.");
             pushEstado(&pilaEstados, estActual);
             estActual = EST_DERR;
         } else if (resultado == 1) {
-            insertEvento(&colaEventosFrente, &colaEventosFondo, "Robaste todos los objetos sin ser detectado.");
+            insertEvento(&colaEventosFrente, &colaEventosFondo, "Conseguiste todos los lingotes de oro.");
             pushEstado(&pilaEstados, estActual);
             estActual = EST_VIC;
         }
@@ -199,19 +273,67 @@ void timer(int valor) {
 void teclado(unsigned char key, int x, int y) {
     (void)x;
     (void)y;
+
+    if (estActual == EST_MENU) {
+        switch (key) {
+            case '1':
+                difSelec = (lvlDif)((difSelec + 1) % 3);
+                break;
+            case '2':
+                escSelec = (tEscena)((escSelec  + 1) % 3);
+                break;
+            case 'c': case 'C':
+                mostrarCreditosMenu = !mostrarCreditosMenu;
+                break;
+            case 'v': case 'V':
+                iniciarFlujoCinematica(1);
+                break;
+            case 'j': case 'J':
+                iniciarJuegoDirecto();
+                break;
+            case 13:
+            case ' ':
+                if (mostrarCreditosMenu) {
+                    mostrarCreditosMenu = 0;
+                } else {
+                    iniciarFlujoCinematica(0);
+                }
+                break;
+            case 27:
+                if (mostrarCreditosMenu) {
+                    mostrarCreditosMenu = 0;
+                } else {
+                    freeObj(&listaObj);
+                    cleanPila(&pilaEstados);
+                    cleanCola(&colaEventosFrente, &colaEventosFondo);
+                    glutLeaveMainLoop();
+                }
+                break;
+        }
+        glutPostRedisplay();
+        return;
+    }
+
+    if (estActual == EST_CINE) {
+        if (key == 13 || key == ' ') {
+            estActual = cinematica.soloAnime ? EST_MENU : EST_JUG;
+        } else if (key == 27) {
+            estActual = EST_MENU;
+        }
+        glutPostRedisplay();
+        return;
+    }
+
     switch (key) {
-        case 13:
-        case ' ':
-            if (estActual == EST_MENU) {
-                iniciarFlujoCinematica();
-            } else if (estActual == EST_CINE) {
-                estActual = EST_JUG;
-            }
+        case 'f': case 'F':
+            camaraRostro = !camaraRostro;
+            insertEvento(&colaEventosFrente, &colaEventosFondo,
+                         camaraRostro ? "Camara en seguimiento del rostro activada."
+                                      : "Camara tactica de sala activada.");
             break;
-        case 'j': case 'J':
-            if (estActual == EST_MENU) {
-                iniciarFlujoJuegoDirecto();
-            }
+        case 'm': case 'M':
+            estActual = EST_MENU;
+            mostrarCreditosMenu = 0;
             break;
         case 'w': case 'W': camZ -= 0.4f; break;
         case 's': case 'S': camZ += 0.4f; break;
@@ -228,7 +350,7 @@ void teclado(unsigned char key, int x, int y) {
             }
             break;
         case 'r': case 'R':
-            iniciarFlujoJuegoDirecto();
+            iniciarJuegoDirecto();
             break;
         case 27:
             freeObj(&listaObj);
@@ -284,7 +406,7 @@ int main(int argc, char **argv) {
     glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
 
     initRostroDiablo();
-    cargarObjetosIniciales();
+    cargarLingotesReglas();
 
     glutReshapeFunc(reshape);
     glutDisplayFunc(display);
