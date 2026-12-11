@@ -35,10 +35,10 @@ static float tmSeg = 0.0f;
 
 //Camara 3D en partida
 static float camX = 0.0f;
-static float camY = 6.5f;
-static float camZ = 9.5f;
+static float camY = 10.5f;
+static float camZ = 5.5f;
 static float miraX = 0.0f;
-static float miraY = 0.5f;
+static float miraY = 0.0f;
 static float miraZ = 0.0f;
 
 //Posicion del rostro de Daredevil en la sala
