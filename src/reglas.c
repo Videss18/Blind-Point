@@ -27,8 +27,8 @@ void initReglas(ContxtReglas *reglas, lvlDif dif, tEscena esc, int totalObjetos,
         reglas->velGiro  = 6.0f;
     }
 
-    reglas->angVillano = 0.0f;
-    reglas->angObjetivo = 0.0f;
+    reglas->angVillano = 180.0f;
+    reglas->angObjetivo = 180.0f;
     reglas->blendAlerta = 0.0f;
     reglas->objRobados = 0;
     reglas->totalObj = totalObjetos;
