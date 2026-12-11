@@ -93,7 +93,7 @@ int actCine(EstCine *cine, float dt, float limiteSala) {
         cine->miraZ = 0.0f;
 
         snprintf(cine->sub, sizeof(cine->sub),
-                 "Fase 1/4: El ladron entra a la sala; los muros ofrecen cobertura.");
+                 "El ladron entra a la sala; los muros ofrecen cobertura.");
     }
     // Fase 2 (3.8s - 7.4s): Intenta acercarse a un lingote mientras Daredevil gira
     else if (t < 7.4f) {
@@ -115,7 +115,7 @@ int actCine(EstCine *cine, float dt, float limiteSala) {
         cine->miraZ = -1.2f;
 
         snprintf(cine->sub, sizeof(cine->sub),
-                 "Fase 2/4: Daredevil percibe el movimiento y orienta su cabeza.");
+                 "Daredevil percibe el movimiento y orienta su cabeza.");
     }
     // Fase 3 (7.4s - 10.8s): Seguimiento mas cerrado del rostro y tension maxima
     else if (t < 10.8f) {
@@ -133,7 +133,7 @@ int actCine(EstCine *cine, float dt, float limiteSala) {
         cine->miraZ = vz;
 
         snprintf(cine->sub, sizeof(cine->sub),
-                 "Fase 3/4: Inmovil! Daredevil sigue la direccion del sonido.");
+                 "Inmovil! Daredevil sigue la direccion del sonido.");
     }
     // Fase 4 (10.8s - 14.0s): Transicion a vista tactica de la sala
     else if (t < cine->durTotal) {
@@ -151,8 +151,8 @@ int actCine(EstCine *cine, float dt, float limiteSala) {
 
         snprintf(cine->sub, sizeof(cine->sub),
                  cine->soloAnime
-                     ? "Fase 4/4: Fin de la animacion. Regresando o presiona ESPACIO."
-                     : "Fase 4/4: Toma el control, roba todos los lingotes y no te muevas en rojo.");
+                     ? "Fin de la animacion. Regresando o presiona ESPACIO."
+                     : "Toma el control, roba todos los lingotes y no te muevas en rojo.");
     }
     else {
         cine->end = 1;
@@ -209,14 +209,14 @@ void dibujarSubCine(const EstCine *cine, int ancho, int alto) {
 }
 
 static const char* nombreDif(lvlDif dif) {
-    if (dif == DIF_FACIL) return "FACIL (mas tiempo verde, giro lento)";
-    if (dif == DIF_DIFICIL) return "DIFICIL (seguimiento de cabeza y giro rapido)";
+    if (dif == DIF_FACIL) return "FACIL";
+    if (dif == DIF_DIFICIL) return "DIFICIL";
     return "NORMAL (equilibrado)";
 }
 
 static const char* nombreEscena(tEscena esc) {
     if (esc == ESC_PASILLO_MUROS) return "PASILLO CON MUROS";
-    if (esc == ESC_BOVEDA_DOBLE) return "BOVEDA DOBLE (vigilancia activa)";
+    if (esc == ESC_BOVEDA_DOBLE) return "BOVEDA DOBLE";
     return "SALA PRINCIPAL";
 }
 
@@ -244,11 +244,11 @@ void dibujarMenuPrincipal(lvlDif dif,
     dibujarRect2D(52.0f, h - 135.0f, w - 52.0f, h - 52.0f);
 
     glColor3f(0.92f, 0.22f, 0.34f);
-    dibujarTexto2D(76.0f, h - 88.0f, "BLIND-POINT  //  DAREDEVIL VS THIEF", GLUT_BITMAP_HELVETICA_18);
+    dibujarTexto2D(76.0f, h - 88.0f, "BLIND-POINT", GLUT_BITMAP_HELVETICA_18);
 
     glColor3f(0.78f, 0.74f, 0.92f);
     dibujarTexto2D(76.0f, h - 114.0f,
-                   "Sigilo 3D en C / OpenGL / FreeGLUT: roba los lingotes de oro sin moverte en LUZ ROJA.",
+                   "Sigilo 3D en C / OpenGL / FreeGLUT: roba los lingotes de oro sin que te detecten.",
                    GLUT_BITMAP_9_BY_15);
 
     if (mostrarCreditos) {

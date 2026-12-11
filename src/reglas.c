@@ -6,7 +6,7 @@
 #define M_PI 3.1416
 #endif
 
-void initReglas(ContxtReglas *reglas, lvlDif dif, tEscena esc, int totalObjetos) {
+void initReglas(ContxtReglas *reglas, lvlDif dif, tEscena esc, int totalObjetos, float limiteSala) {
     if (!reglas) return;
     reglas->vigilancia = LUZ_VERDE;
     reglas->dif = dif;
@@ -32,6 +32,10 @@ void initReglas(ContxtReglas *reglas, lvlDif dif, tEscena esc, int totalObjetos)
     reglas->blendAlerta = 0.0f;
     reglas->objRobados = 0;
     reglas->totalObj = totalObjetos;
+    reglas->botinListo = 0;
+    reglas->puertaX = 0.0f;
+    reglas->puertaZ = limiteSala - 0.35f;
+    reglas->radioPuerta = 0.95f;
 }
 
 static float angLadron(float vx, float vz, float lx, float lz) {
@@ -175,10 +179,20 @@ int evaluarFrameReglas(ContxtReglas *reglas,
         actual = actual->sig;
     }
 
-    //5. Victoria al recolectar todos los lingotes
+    //5. Victoria al recolectar todos los lingotes y regresar a la puerta
     if (reglas->totalObj > 0 && reglas->objRobados >= reglas->totalObj) {
-        return 1;
+        reglas->botinListo = 1;
     }
+
+    if (reglas->botinListo) {
+        float px = reglas->puertaX - (*x);
+        float pz = reglas->puertaZ - (*z);
+        if (sqrtf(px * px + pz * pz) <= reglas->radioPuerta) {
+            return 1;
+        }
+    }
+
+    return 0;
 
     return 0;
 }

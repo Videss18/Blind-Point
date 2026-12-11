@@ -16,10 +16,14 @@ typedef struct {
     float blendAlerta;    // 0.0 a 1.0 para deformidad/alerta del rostro
     int objRobados;
     int totalObj;
+    int botinListo;     // 1 = ya tomo todos los lingotes y toca volver a la puerta
+    float puertaX;
+    float puertaZ;
+    float radioPuerta;
 } ContxtReglas;
 
 // Inicializa tiempos, velocidad de giro y parametros segun dificultad
-void initReglas(ContxtReglas *reglas, lvlDif dif, tEscena esc, int totalObjetos);
+void initReglas(ContxtReglas *reglas, lvlDif dif, tEscena esc, int totalObjetos, float limiteSala);
 
 // Avanza el temporizador del semaforo y orienta a Daredevil (puede seguir o girar)
 void actSemaforoVigia(ContxtReglas *reglas, float dt, float ladronX, float ladronZ, float villanoX, float villanoZ);
