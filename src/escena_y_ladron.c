@@ -3,16 +3,70 @@
 #include <GL/freeglut.h>
 #include <math.h>
 
-void dibujarEscenaObj(float limiteSala, objRobo *listaObj, float tiempoSeg) {
-    // 1. Piso delimitado de la habitacion
+int murosEscenario(tEscena escenario, float limiteSala, muroBloque *outMuros, int maxMuros) {
+    if (!outMuros || maxMuros <= 0) return 0;
+    int count = 0;
+
+    if (escenario == ESC_SALA_PRINCIPAL) {
+        if (count < maxMuros) {
+            outMuros[count++] = (muroBloque){0.0f, 0.85f, 0.4f, 1.8f, 1.7f, 0.28f};
+        }
+    } else if (escenario == ESC_PASILLO_MUROS) {
+        if (count < maxMuros) {
+            outMuros[count++] = (muroBloque){-1.7f, 0.85f, 0.8f, 1.9f, 1.7f, 0.28f};
+        }
+        if (count < maxMuros) {
+            outMuros[count++] = (muroBloque){ 1.7f, 0.85f, -0.7f, 1.9f, 1.7f, 0.28f};
+        }
+    } else if (escenario == ESC_BOVEDA_DOBLE) {
+        if (count < maxMuros) {
+            outMuros[count++] = (muroBloque){-1.6f, 0.85f, 0.5f, 1.6f, 1.7f, 0.28f};
+        }
+        if (count < maxMuros) {
+            outMuros[count++] = (muroBloque){ 1.6f, 0.85f, 0.5f, 1.6f, 1.7f, 0.28f};
+        }
+        if (count < maxMuros) {
+            outMuros[count++] = (muroBloque){ 0.0f, 0.85f, -1.2f, 2.0f, 1.7f, 0.28f};
+        }
+    }
+
+    (void)limiteSala;
+    return count;
+}
+
+static void dibujarLingoteOro(float x, float y, float z, float tiempoSeg) {
     glPushMatrix();
-    aplicarMaterial(0.26f, 0.27f, 0.34f, 20.0f);
+    glTranslatef(x, y, z);
+    glRotatef(tiempoSeg * 35.0f, 0.0f, 1.0f, 0.0f);
+
+    //Base del lingote
+    glPushMatrix();
+    aplicarMaterial(0.96f, 0.78f, 0.14f, 100.0f);
+    glScalef(0.36f, 0.14f, 0.18f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    //Parte superior del lingote
+    glPushMatrix();
+    aplicarMaterial(1.0f, 0.86f, 0.28f, 110.0f);
+    glTranslatef(0.0f, 0.09f, 0.0f);
+    glScalef(0.28f, 0.06f, 0.12f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    glPopMatrix();
+}
+
+void dibujarEscenaObj(float limiteSala, tEscena escenario, objRobo *listaObj, float tiempoSeg) {
+    //1. Piso delimitado de la habitacion
+    glPushMatrix();
+    aplicarMaterial(0.24f, 0.25f, 0.32f, 20.0f);
     glTranslatef(0.0f, 0.0f, 0.0f);
     glScalef(limiteSala * 2.0f, 0.2f, limiteSala * 2.0f);
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // 2. Muro trasero de referencia para delimitar el espacio
+    //2. Muro trasero de referencia para delimitar el espacio
     glPushMatrix();
     aplicarMaterial(0.18f, 0.19f, 0.26f, 15.0f);
     glTranslatef(0.0f, 1.5f, -limiteSala);
@@ -20,7 +74,7 @@ void dibujarEscenaObj(float limiteSala, objRobo *listaObj, float tiempoSeg) {
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // 3. Muros laterales sencillos para cerrar visualmente el escenario
+    //3. Muros laterales exteriores
     glPushMatrix();
     aplicarMaterial(0.16f, 0.17f, 0.24f, 12.0f);
     glTranslatef(-limiteSala, 1.2f, 0.0f);
@@ -35,16 +89,23 @@ void dibujarEscenaObj(float limiteSala, objRobo *listaObj, float tiempoSeg) {
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // 4. Objetos a robar (solo se dibujan si aun no han sido robados)
+    // 4. Muros interiores segun el escenario (dan cobertura y delimitan rutas)
+    muroBloque muros[6];
+    int numMuros = murosEscenario(escenario, limiteSala, muros, 6);
+    for (int i = 0; i < numMuros; i++) {
+        glPushMatrix();
+        aplicarMaterial(0.28f, 0.24f, 0.36f, 25.0f);
+        glTranslatef(muros[i].cx, muros[i].cy, muros[i].cz);
+        glScalef(muros[i].sx, muros[i].sy, muros[i].sz);
+        glutSolidCube(1.0);
+        glPopMatrix();
+    }
+
+    //5. Lingotes de oro pendientes de robar
     objRobo *actual = listaObj;
     while (actual != NULL) {
         if (!actual->robado) {
-            glPushMatrix();
-            aplicarMaterial(0.92f, 0.74f, 0.16f, 85.0f);
-            glTranslatef(actual->x, actual->y, actual->z);
-            glRotatef(tiempoSeg * 40.0f, 0.0f, 1.0f, 0.0f);
-            glutSolidOctahedron();
-            glPopMatrix();
+            dibujarLingoteOro(actual->x, actual->y, actual->z, tiempoSeg);
         }
         actual = actual->sig;
     }
@@ -58,7 +119,7 @@ void dibujarLadron(float x, float y, float z, float anguloCuerpo, float tiempoSe
     glTranslatef(x, y + pasoY, z);
     glRotatef(anguloCuerpo, 0.0f, 1.0f, 0.0f);
 
-    // Torso (referencia principal del cuerpo)
+    //Torso
     glPushMatrix();
     aplicarMaterial(0.18f, 0.14f, 0.28f, 40.0f);
     glTranslatef(0.0f, 0.85f, 0.0f);
@@ -66,14 +127,14 @@ void dibujarLadron(float x, float y, float z, float anguloCuerpo, float tiempoSe
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // Cabeza / capucha
+    //Cabeza
     glPushMatrix();
     aplicarMaterial(0.12f, 0.10f, 0.20f, 50.0f);
     glTranslatef(0.0f, 1.38f, 0.0f);
     glutSolidSphere(0.22, 16, 16);
     glPopMatrix();
 
-    // Brazo izquierdo (articulado en el hombro)
+    //Brazo izquierdo
     glPushMatrix();
     aplicarMaterial(0.24f, 0.18f, 0.36f, 35.0f);
     glTranslatef(-0.32f, 1.10f, 0.0f);
@@ -83,7 +144,7 @@ void dibujarLadron(float x, float y, float z, float anguloCuerpo, float tiempoSe
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // Brazo derecho (articulado en sentido opuesto)
+    //Brazo derecho
     glPushMatrix();
     aplicarMaterial(0.24f, 0.18f, 0.36f, 35.0f);
     glTranslatef(0.32f, 1.10f, 0.0f);
@@ -93,7 +154,7 @@ void dibujarLadron(float x, float y, float z, float anguloCuerpo, float tiempoSe
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // Pierna izquierda (articulada en la cadera)
+    //Pierna izquierda
     glPushMatrix();
     aplicarMaterial(0.14f, 0.14f, 0.22f, 30.0f);
     glTranslatef(-0.13f, 0.52f, 0.0f);
@@ -103,7 +164,7 @@ void dibujarLadron(float x, float y, float z, float anguloCuerpo, float tiempoSe
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // Pierna derecha (articulada en la cadera)
+    //Pierna derecha
     glPushMatrix();
     aplicarMaterial(0.14f, 0.14f, 0.22f, 30.0f);
     glTranslatef(0.13f, 0.52f, 0.0f);
