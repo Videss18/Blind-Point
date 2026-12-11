@@ -33,11 +33,7 @@ int actCine(EstCine *cine, float dt, float limiteSala);
 void dibujarSubCine(const EstCine *cine, int ancho, int alto);
 
 //Dibuja el menu principal con selector de dificultad, escenario, solo animacion y creditos
-void dibujarMenuPrincipal(lvlDif dif,
-                          tEscena esc,
-                          int mostrarCreditos,
-                          int ancho,
-                          int alto);
+void dibujarMenuPrincipal(lvlDif dif, tEscena esc, int mostrarCreditos, float tmMenu, int ancho, int alto);
 
 //Dibuja el HUD superior, barra de fase y mensaje central segun el estado actual
 void dibujarInterfazJuego(estGame estado,

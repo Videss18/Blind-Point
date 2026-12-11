@@ -1,5 +1,6 @@
 #include "cinematica.h"
 #include "camara_y_luz.h"
+#include "rostro_diablo.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -42,7 +43,7 @@ static void dibujarBorde2D(float x1, float y1, float x2, float y2) {
 void iniciarCine(EstCine *cine, float limiteSala, int soloAnime) {
     if (!cine) return;
     cine->tmActual = 0.0f;
-    cine->durTotal = 14.0f;
+    cine->durTotal = 18.0f;
     cine->soloAnime = soloAnime ? 1 : 0;
 
     cine->ladronX = 0.0f;
@@ -223,6 +224,7 @@ static const char* nombreEscena(tEscena esc) {
 void dibujarMenuPrincipal(lvlDif dif,
                           tEscena esc,
                           int mostrarCreditos,
+                          float tmMenu,
                           int ancho,
                           int alto) {
     setOrtog2D(ancho, alto);
@@ -238,6 +240,25 @@ void dibujarMenuPrincipal(lvlDif dif,
 
     glColor3f(0.28f, 0.16f, 0.45f);
     dibujarBorde2D(28.0f, 28.0f, w - 28.0f, h - 28.0f);
+
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(50.0, (double)ancho / (double)(alto > 0 ? alto : 1), 0.1, 50.0);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    gluLookAt(0.0, 0.2, 3.2, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+    configLuces(0.0f, 1.2f, 1.5f, 0.85f);
+    glPushMatrix();
+    glTranslatef(0.85f, -0.10f, 0.0f);
+    glRotatef(tmMenu * 35.0f, 0.0f, 1.0f, 0.0f);
+    glScalef(0.85f, 0.85f, 0.85f);
+    dibujarRostroDiablo(0.5f + 0.5f * sinf(tmMenu * 2.2f), 0);
+    glPopMatrix();
+    setOrtog2D(ancho, alto);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
 
     // Encabezado del juego
     glColor3f(0.11f, 0.07f, 0.18f);

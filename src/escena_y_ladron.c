@@ -94,20 +94,20 @@ void dibujarEscenaObj(float limiteSala, tEscena escenario, objRobo *listaObj, fl
     int numMuros = murosEscenario(escenario, limiteSala, muros, 6);
     for (int i = 0; i < numMuros; i++) {
         glPushMatrix();
-    if (salidaLista) aplicarMaterial(0.20f, 0.90f, 0.42f, 60.0f);
-    else             aplicarMaterial(0.45f, 0.30f, 0.18f, 30.0f);
-    glTranslatef(0.0f, 0.95f, limiteSala - 0.10f);
-    glScalef(1.35f, 1.90f, 0.22f);
-    glutSolidCube(1.0);
-    glPopMatrix();
+        if (salidaLista) aplicarMaterial(0.20f, 0.90f, 0.42f, 60.0f);
+        else             aplicarMaterial(0.45f, 0.30f, 0.18f, 30.0f);
+        glTranslatef(0.0f, 0.95f, limiteSala - 0.10f);
+        glScalef(1.35f, 1.90f, 0.22f);
+        glutSolidCube(1.0);
+        glPopMatrix();
 
-    glPushMatrix();
-    if (salidaLista) aplicarMaterial(0.25f, 0.95f, 0.45f, 45.0f);
-    else             aplicarMaterial(0.55f, 0.45f, 0.20f, 25.0f);
-    glTranslatef(0.0f, 0.12f, limiteSala - 0.65f);
-    glScalef(1.50f, 0.04f, 0.70f);
-    glutSolidCube(1.0);
-    glPopMatrix();
+        glPushMatrix();
+        if (salidaLista) aplicarMaterial(0.25f, 0.95f, 0.45f, 45.0f);
+        else             aplicarMaterial(0.55f, 0.45f, 0.20f, 25.0f);
+        glTranslatef(0.0f, 0.12f, limiteSala - 0.65f);
+        glScalef(1.50f, 0.04f, 0.70f);
+        glutSolidCube(1.0);
+        glPopMatrix();
     }
 
     //5. Lingotes de oro pendientes de robar

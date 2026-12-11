@@ -72,7 +72,7 @@ static void cargarLingotesReglas(void) {
         addObjRobo(&listaObj, 3,  0.0f, 0.22f, -1.6f, 0.45f);
     }
 
-    initReglas(&reglas, difSelec, escSelec, total);
+    initReglas(&reglas, difSelec, escSelec, total, LIMITE_SALA);
 }
 
 static void prepPartida(void) {
@@ -139,6 +139,7 @@ void display(void) {
         dibujarMenuPrincipal(difSelec,
                              escSelec,
                              mostrarCreditosMenu,
+                             tmSeg,
                              ANCHO_VENTANA,
                              ALTO_VENTANA);
         glutSwapBuffers();
@@ -154,7 +155,7 @@ void display(void) {
                   0.0, 1.0, 0.0);
         configLuces(0.0f, 2.2f, -3.5f, 1.0f);
 
-        dibujarEscenaObj(LIMITE_SALA, escSelec, listaObj, tmSeg);
+        dibujarEscenaObj(LIMITE_SALA, escSelec, listaObj, tmSeg, reglas.botinListo);
 
         glPushMatrix();
         glTranslatef(villanoX, villanoY, villanoZ);
@@ -176,7 +177,7 @@ void display(void) {
                   0.0, 1.0, 0.0);
         configLuces(0.0f, 2.0f, -3.5f, 0.92f);
 
-        dibujarEscenaObj(LIMITE_SALA, escSelec, listaObj, tmSeg);
+        dibujarEscenaObj(LIMITE_SALA, escSelec, listaObj, tmSeg, reglas.botinListo);
 
         glPushMatrix();
         glTranslatef(villanoX, villanoY, villanoZ);
@@ -245,6 +246,9 @@ void timer(int valor) {
             char msg[120];
             snprintf(msg, sizeof(msg), "Lingote robado (%d/%d).", reglas.objRobados, reglas.totalObj);
             insertEvento(&colaEventosFrente, &colaEventosFondo, msg);
+            if (reglas.botinListo) {
+            insertEvento(&colaEventosFrente, &colaEventosFondo, "Botin listo! Regresa a la puerta verde para escapar.");
+            }
         }
 
         if (resultado == -1) {
